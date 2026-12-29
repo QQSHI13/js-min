@@ -515,6 +515,14 @@ b} and not ${2 * a + "b"}.`'''
     def test_newline_between_strings(self):
         self.assertMinified('"yolo"\n"loyo"', '"yolo"\n"loyo"')
 
+    def test_newline_after_decimal_point(self):
+        self.assertMinified('x = 1.\ny = 2', 'x=1.\ny=2')
+        self.assertMinified('x = 23.  \r\n  y = 2', 'x=23.\ny=2')
+        self.assertMinified('x = 1. // done\ny = 2', 'x=1.\ny=2')
+        self.assertMinified('x = 1.0\ny = 2', 'x=1.0\ny=2')
+        self.assertMinified('obj.\n  method()', 'obj.method()')
+        self.assertMinified('1.. \n  toString()', '1..toString()')
+
     def test_issue_10_comments_between_tokens(self):
         self.assertMinified('var/* comment */a', 'var a')
 

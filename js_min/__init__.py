@@ -93,6 +93,7 @@ class JavascriptMinify(object):
 
         previous = ';'
         previous_non_space = ';'
+        self.after_decimal_point = False
         next1 = read(1)
 
         while next1:
@@ -162,6 +163,9 @@ class JavascriptMinify(object):
                     quote_buf = []
 
             if next1 >= '!':
+                # A trailing dot can end a number (1.), not just start
+                # a property access. Keep the line break in that case.
+                self.after_decimal_point = next1 == '.' and previous in '0123456789'
                 previous_non_space = next1
 
             if next1 == '\\':
@@ -237,6 +241,7 @@ class JavascriptMinify(object):
 
         if previous_non_space and (
                         previous_non_space in self.newlineend_strings
+                        or self.after_decimal_point
                         or previous_non_space > '~'):
             while 1:
                 if next2 < '!':
